@@ -12,7 +12,7 @@
 #include "esp_twai.h"
 #include "esp_twai_onchip.h"
 
-#define TWAI_LISTENER_TX_GPIO   -1  // Listen only node doesn't need TX pin
+#define TWAI_LISTENER_TX_GPIO   CONFIG_EXAMPLE_TWAI_TX_GPIO  // needed to ACK frames on the bus
 #define TWAI_LISTENER_RX_GPIO   CONFIG_EXAMPLE_TWAI_RX_GPIO
 #define TWAI_BITRATE            1000000
 
@@ -72,7 +72,7 @@ static bool IRAM_ATTR twai_listener_rx_callback(twai_node_handle_t handle, const
 
 void app_main(void)
 {
-    printf("===================TWAI Listen Only Example Starting...===================\n");
+    printf("===================TWAI Receiver (normal mode) Starting...===================\n");
 
     // Create semaphore for receive notification
     twai_listener_ctx_t twai_listener_ctx = {0};
@@ -99,7 +99,8 @@ void app_main(void)
         },
         .bit_timing.bitrate = TWAI_BITRATE,
         .timestamp_resolution_hz = 1000000,
-        .flags.enable_listen_only = true,
+        // Normal mode (not listen-only): the node ACKs received frames,
+        // which a 2-node bus (STM32 sender + this node) requires.
     };
 
     // Create TWAI node
